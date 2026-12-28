@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='utf-8'?>
+<application xmlns="urn://fgis-arshin.gost.ru/module-verifications/import/2020-06-19">
+  <result>
+    <miInfo>
+      <singleMI>
+        <mitypeNumber>70204-18</mitypeNumber>
+        <manufactureNum>TEST-ARSHIN-001</manufactureNum>
+        <modification>ИГМ-11</modification>
+      </singleMI>
+    </miInfo>
+    <signCipher>ТСТ</signCipher>
+    <miOwner>Тестовые данные</miOwner>
+    <vrfDate>2026-12-25</vrfDate>
+    <validDate>2027-12-24</validDate>
+    <type>2</type>
+    <calibration>false</calibration>
+    <applicable>
+      <signPass>false</signPass>
+      <signMi>false</signMi>
+    </applicable>
+    <docTitle>Тестовые данные</docTitle>
+    <means>
+      <reagent>
+        <number>РКТ.25</number>
+      </reagent>
+    </means>
+    <conditions>
+      <temperature>22 С</temperature>
+      <pressure>758 мм.рт.ст</pressure>
+      <hymidity>36%</hymidity>
+    </conditions>
+    <additional_info>Синтетическая запись только для тестового контура.</additional_info>
+  </result>
+</application>
