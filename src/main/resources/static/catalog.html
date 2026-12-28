@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Справочники · Метролог</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/directory.js" defer></script>
+  <script src="/catalog.js" defer></script>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#315be8"/>
+    <path d="M7 24a12 12 0 1 1 22 0M18 8v3m-8 1 2 2m6 6 7-7" stroke="white" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <circle cx="18" cy="20" r="2.6" fill="white"/></svg>Метролог</div>
+  <a class="nav inactive" href="/">Журнал поверок</a>
+  <a class="nav" href="/catalog.html" aria-current="page">Справочники</a>
+  <span class="local">Локальная база</span>
+</div></header>
+<main class="wrap">
+  <div class="tabs">
+    <a href="#types">Типы СИ</a>
+    <a href="#person">Поверители</a>
+    <a href="#sample">Стандартные образцы</a>
+    <a href="#instrument">Применяемые СИ</a>
+  </div>
+  <section id="typesView">
+  <div class="heading">
+    <h1>Типы средств измерений</h1>
+    <form id="importType" class="inline">
+      <input id="number" required maxlength="32" placeholder="Номер типа в Госреестре" aria-label="Номер типа в Госреестре">
+      <button class="primary">Добавить из Аршина</button>
+    </form>
+  </div>
+  <div id="status" role="status"></div>
+  <div class="panel catalog">
+    <input id="search" type="search" placeholder="Поиск по номеру, типу, модификации или методике" aria-label="Поиск по справочнику">
+    <div id="cards"></div>
+  </div>
+  </section>
+  <section id="directoryView" hidden>
+    <div class="heading"><h1 id="directoryTitle"></h1><button class="primary" id="newItem"></button></div>
+    <div class="panel catalog">
+      <input type="search" id="directorySearch" placeholder="Поиск по справочнику" aria-label="Поиск по справочнику">
+      <div id="directoryRows"></div>
+    </div>
+  </section>
+  <dialog id="itemDialog">
+    <form id="itemForm">
+      <h2 id="editTitle"></h2>
+      <fieldset id="personFields" class="grid">
+        <label class="wide">ФИО поверителя *<input name="metrologist" maxlength="128" required></label>
+        <label class="wide">Шифр знака поверки *<input name="signCipher" maxlength="3" pattern="[А-Я]{1,3}" required title="От 1 до 3 заглавных букв А–Я"></label>
+      </fieldset>
+      <fieldset id="equipmentFields" class="grid">
+        <label class="wide">Наименование<input name="title" maxlength="256"></label>
+        <label class="wide"><span id="typeLabel"></span><input name="typeNumber" required></label>
+        <fieldset class="wide grid" id="sampleFields">
+          <label>Год выпуска *<input type="number" name="year" required min="1000" max="9999"></label>
+          <label>Номер или партия<input name="batch" maxlength="128"></label>
+          <label class="wide">Метрологические характеристики<textarea name="characteristics" maxlength="1024"></textarea></label>
+        </fieldset>
+        <fieldset class="wide grid" id="instrumentFields">
+          <label>Вид номера<select name="numberKind"><option value="factory">Заводской</option><option value="inventory">Инвентарный</option></select></label>
+          <label>Номер СИ *<input name="number" required maxlength="128"></label>
+        </fieldset>
+      </fieldset>
+      <p role="alert" id="itemError"></p>
+      <div class="actions"><button type="button" id="closeItem">Отмена</button><button class="primary">Сохранить</button></div>
+    </form>
+  </dialog>
+</main>
+</body>
+</html>

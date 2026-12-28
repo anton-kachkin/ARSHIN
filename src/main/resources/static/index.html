@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Журнал поверок · Метролог</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/directory.js" defer></script>
+  <script src="/journal.js" defer></script>
+</head>
+<body>
+<svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+  <symbol id="journal" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 3v18m4-13h4m-4 4h4"/></symbol>
+  <symbol id="database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14a8 3 0 0 0 16 0V5M4 12a8 3 0 0 0 16 0"/></symbol>
+  <symbol id="edit" viewBox="0 0 24 24"><path d="m4 16-1 5 5-1L21 7l-4-4zM14 6l4 4"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/></symbol>
+</svg>
+<header><div class="wrap">
+  <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#315be8"/>
+    <path d="M7 24a12 12 0 1 1 22 0M18 8v3m-8 1 2 2m6 6 7-7" stroke="white" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <circle cx="18" cy="20" r="2.6" fill="white"/></svg>Метролог</div>
+  <button class="nav" id="home"><svg><use href="#journal"/></svg>Журнал поверок</button>
+  <a class="nav inactive" href="/catalog.html">Справочники</a>
+  <span class="local"><svg><use href="#database"/></svg>Локальная база</span>
+</div></header>
+<main class="wrap">
+  <section id="listView">
+    <div class="heading">
+      <h1>Журнал поверок</h1>
+      <button class="primary" id="create"><svg><use href="#plus"/></svg>Добавить поверку</button>
+    </div>
+    <div class="panel">
+      <form id="filters">
+        <div class="query"><svg><use href="#search"/></svg><input name="search" aria-label="Поиск" type="search" placeholder="Номер СИ, тип, владелец или поверитель" maxlength="512"></div>
+        <select name="kind" aria-label="Тип поверки"><option value="">Все типы поверки</option><option value="1">Первичная</option><option value="2">Периодическая</option></select>
+        <select name="suitable" aria-label="Результат"><option value="">Все результаты</option><option value="true">Пригодно</option><option value="false">Непригодно</option></select>
+        <label class="dateFilter">Дата<input type="date" name="date" aria-label="Дата поверки"></label>
+        <button type="reset" class="link" id="resetFilters" hidden>Сбросить</button>
+      </form>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Дата поверки ↓</th><th>Средство измерений</th><th>Номер СИ</th><th>Тип поверки</th><th>Поверитель</th><th>Результат</th><th>Действует до</th><th aria-label="Действия"></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="empty" hidden>
+        <div class="art" aria-hidden="true"><div class="sheet"><i></i><i></i><i></i><b>✓</b></div></div>
+        <h2 id="emptyTitle"></h2>
+        <p id="emptyText"></p>
+        <button class="link" id="emptyAction"></button>
+      </div>
+      <div class="pages"><span role="status" id="counter"></span><div><button id="prev" aria-label="Назад">‹</button><button id="next" aria-label="Вперёд">›</button></div></div>
+    </div>
+  </section>
+  <section id="editor" hidden>
+    <button id="return" class="link"><svg><use href="#back"/></svg>К журналу</button>
+    <div class="heading"><h1 id="formTitle"></h1><span class="muted">* Обязательные поля</span></div>
+    <form id="entry">
+      <aside>
+        <nav><a href="#device">Прибор</a><a href="#people">Участники</a><a href="#work">Поверка</a><a href="#result">Результат</a><a href="#equipment">Средства поверки</a><a href="#conditions">Условия и примечание</a></nav>
+      </aside>
+      <div class="sections">
+        <section id="device" class="panel">
+          <div class="bar"><h2>Прибор</h2><button type="button" class="link" id="pick">Выбрать из журнала</button></div>
+          <div class="grid">
+            <label>Номер типа в Госреестре *<span class="inline"><input required name="typeNumber" list="knownTypes" maxlength="32" placeholder="70204-18"><button type="button" id="lookup">Найти тип</button></span><datalist id="knownTypes"></datalist></label>
+            <label>Наименование типа СИ<input name="title" maxlength="512"></label>
+            <div class="wide hint" id="lookupStatus" role="status" hidden></div>
+            <label>Вид номера<select name="numberKind"><option value="factory">Заводской</option><option value="inventory">Инвентарный</option></select></label>
+            <label>Номер СИ *<input name="number" maxlength="128" required></label>
+            <label>Модификация *<input name="modification" list="mods" maxlength="128" required><datalist id="mods"></datalist></label>
+            <label>Год выпуска<input name="year" type="number" min="1000" max="9999"></label>
+          </div>
+        </section>
+        <section id="people" class="panel">
+          <div class="bar"><h2>Участники</h2><button type="button" class="link" data-pick="person">Выбрать поверителя</button></div>
+          <div class="grid">
+            <label class="wide">Владелец СИ<input name="owner" maxlength="512"></label>
+            <label>ФИО поверителя *<input name="metrologist" maxlength="128" required></label>
+            <label>Шифр знака поверки *<input name="signCipher" maxlength="3" pattern="[А-Я]{1,3}" title="От 1 до 3 заглавных букв А–Я" required placeholder="АБВ"></label>
+          </div>
+        </section>
+        <section id="work" class="panel">
+          <h2>Поверка</h2>
+          <div class="grid">
+            <label>Дата поверки *<input name="verifiedOn" type="date" required></label>
+            <label>Тип поверки *<select name="kind" required><option value="">Выберите тип</option><option value="1">Первичная</option><option value="2">Периодическая</option></select></label>
+            <label class="wide" id="methodChoice" hidden>Методики на дату поверки<select id="methods"></select></label>
+            <label class="wide">Документ, на основании которого выполнена поверка *<input name="document" maxlength="128" required></label>
+            <div class="hint wide" id="methodInfo" hidden></div>
+            <label class="check wide"><input type="checkbox" name="calibration">Использованы результаты калибровки</label>
+          </div>
+        </section>
+        <section id="result" class="panel">
+          <h2>Результат поверки *</h2>
+          <div class="choice"><label><input type="radio" name="suitable" required value="true">Пригодно</label><label><input type="radio" name="suitable" value="false">Непригодно</label></div>
+          <fieldset id="positive" hidden disabled>
+            <div class="grid">
+              <label class="check"><input type="checkbox" name="signPass">Знак в паспорте</label>
+              <label class="check"><input type="checkbox" name="signMi">Знак на СИ</label>
+              <label>Номер наклейки<input name="sticker" inputmode="numeric" pattern="[0-9]{11}" maxlength="11" title="11 цифр" placeholder="11 цифр"></label>
+              <label class="check" id="primaryOption"><input type="checkbox" name="primaryOnly">Для СИ предусмотрена только первичная поверка</label>
+              <label>МПИ, месяцев<input type="number" min="1" name="months" list="intervals"><datalist id="intervals"></datalist></label>
+              <label>Действительна до включительно *<input type="date" required name="validUntil"></label>
+              <div class="hint wide" id="intervalHint" role="status"></div>
+            </div>
+          </fieldset>
+          <fieldset id="negative" hidden disabled><label>Причина непригодности *<textarea name="reasons" required maxlength="1024"></textarea></label></fieldset>
+        </section>
+        <section id="equipment" class="panel">
+          <h2>Средства поверки *</h2>
+          <p>Добавьте хотя бы один стандартный образец или применённое СИ.</p>
+          <div class="actions"><button type="button" data-pick="sample">Выбрать образец</button><button type="button" data-pick="instrument">Выбрать СИ</button></div>
+          <div id="samples"></div><div id="instruments"></div>
+          <div class="actions manual"><button type="button" class="link" id="addSample">+ Образец вручную</button><button type="button" class="link" id="addInstrument">+ СИ вручную</button></div>
+        </section>
+        <section id="conditions" class="panel">
+          <h2>Условия и примечание</h2>
+          <div class="grid three">
+            <label>Температура *<input name="temperature" placeholder="22 °C" maxlength="128" required></label>
+            <label>Давление *<input name="pressure" placeholder="758 мм рт. ст." maxlength="128" required></label>
+            <label>Влажность *<input name="humidity" placeholder="36 %" maxlength="128" required></label>
+            <label class="wide">Дополнительные сведения<textarea name="notes" maxlength="1024"></textarea></label>
+          </div>
+        </section>
+        <footer><span id="feedback" role="alert"></span><button type="button" id="cancel">Отмена</button><button class="primary" id="save">Сохранить поверку</button></footer>
+      </div>
+    </form>
+  </section>
+  <dialog id="directoryPicker">
+    <div class="bar"><h2 id="pickTitle"></h2><button class="link" id="dismissPicker">Закрыть</button></div>
+    <input id="directorySearch" type="search" placeholder="Поиск по справочнику" aria-label="Поиск по справочнику">
+    <div id="directoryRows"></div>
+    <a id="manageDirectory" target="_blank" rel="noopener">Открыть справочник ↗</a>
+  </dialog>
+  <dialog id="picker"><div class="bar"><h2>Приборы из журнала</h2><button class="link" id="closePicker">Закрыть</button></div>
+    <input type="search" id="pickSearch" placeholder="Номер или тип СИ" aria-label="Поиск прибора" maxlength="512">
+    <div id="choices"></div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</main>
+<template id="sampleTemplate">
+  <div class="equipment">
+    <div class="bar"><strong>Стандартный образец</strong><button type="button" class="link">Удалить</button></div>
+    <div class="grid">
+      <label>Номер типа СО *<input data-field="typeNumber" required maxlength="128"></label>
+      <label>Год выпуска *<input data-field="year" type="number" required min="1000" max="9999"></label>
+      <label>Заводской номер или партия<input data-field="batch" maxlength="128"></label>
+      <label>Метрологические характеристики<input data-field="characteristics" maxlength="1024"></label>
+    </div>
+  </div>
+</template>
+<template id="instrumentTemplate">
+  <div class="equipment">
+    <div class="bar"><strong>Применённое СИ</strong><button type="button" class="link">Удалить</button></div>
+    <div class="grid three">
+      <label>Номер типа СИ *<input data-field="typeNumber" required maxlength="32"></label>
+      <label>Вид номера<select data-field="numberKind"><option value="factory">Заводской</option><option value="inventory">Инвентарный</option></select></label>
+      <label>Номер *<input data-field="number" required maxlength="128"></label>
+    </div>
+  </div>
+</template>
+</body>
+</html>
